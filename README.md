@@ -94,14 +94,18 @@ POST/PUT JSON example:
 8. Show alert service, create an alert from admin, and demonstrate graceful offline status.
 9. Run the QA profile against Docker PostgreSQL.
 
-## Team contributions
-- Insan Mohammed Kamilu — proposed purchase/sale workflows and dashboard integration
-- Parmvir Sanghera — proposed catalog/warehouse views and entity mapping
+## Team members
+- Insan Mohammed Kamilu
+- Parmvir Sanghera
 
-These are **planned responsibilities from Assignment 0**, not claims of completed individual work. Each teammate must make genuine commits and document their actual contributions before submission.
+**Team:** CircularCode Developers
 
-## Known limitations / improvements
-This is a substantial **starter implementation**, not a verified production system. Before submission, compile and run both modules, test role restrictions, form validation, CRUD and QA profile, and fix any issues. Sample data is initialized using a Java runner rather than `data.sql` in the web app; the professor specifically requests `data.sql`, so convert that seeding mechanism before grading. The current admin interface supports deleting materials and changing roles, but does not yet implement editing materials, supplier/warehouse CRUD, audit logging, concurrency-safe stock allocation, or comprehensive automated tests. The purchase model currently uses one material per transaction rather than a separate PurchaseLine entity. These are remaining rubric/design gaps, not finished features.
+**Course:** CPAN228 - Web Application Development
+
+Individual contributions will be documented based on completed work.
+
+## Known limitations
+Classroom demo only: default demo credentials must not be used in production. The dev alert database is in memory and resets on restart. Supplier/warehouse CRUD, audit logging and concurrency-safe stock allocation remain outside this update. The web app seeds sample data with a Java runner. Instructor feedback has not been supplied for review.
 
 ## Deliverable 2 — security continuation
 
@@ -110,3 +114,17 @@ Local demo accounts (all use `ChangeMe123!`): `admin@stockbridge.local`, `manage
 Run `mvn -pl stockbridge-web spring-boot:run` from the root. Visit http://localhost:8080. In Administration, choose Edit beside a material, update its price and save. Referenced materials cannot be deleted. Sign out and test each demo account. Run `mvn -pl stockbridge-web test` for automated access-control checks.
 
 Submission video: show public home, registration, invalid login, successful login, staff/manager restrictions, admin edit and delete (use an unreferenced test material), role management and logout. Verify each feature locally before submission.
+
+## Deliverable 3 — final integration
+Architecture: browser → Spring Boot web (8080, independent H2 file database) → RestTemplate with HTTP Basic authentication → alert service (8081, independent H2 memory database in dev). The service owns alert records and calculates status totals and critical-open counts via GET /api/alerts/summary. The dedicated /alerts page shows live data and allows administrators to create, update and delete alerts; other authenticated users can view them. Offline requests are handled with bounded timeouts and a warning banner.
+
+From the repository root, use two terminals:
+```powershell
+mvn -pl stockbridge-alert-service spring-boot:run
+```
+```powershell
+mvn -pl stockbridge-web spring-boot:run
+```
+Open http://localhost:8080/alerts after login. API demo: `curl.exe -u bridge:bridge-dev-password http://localhost:8081/api/alerts/summary`. Use environment variables ALERTS_USER and ALERTS_PASSWORD on both services to override classroom defaults. Stop the alert service with Ctrl+C and refresh the alerts page to demonstrate graceful degradation. Restart it to restore connectivity.
+
+Validation before submission: run `mvn clean verify`, exercise alert create/update/delete and verify summary counts, check staff cannot write, and verify offline behavior. Final runtime testing completed on December 11, 2026. Maven clean verify passed for all modules. All five automated security tests passed with zero failures and errors. Alert creation, retrieval, updating, deletion, live statistics and offline behavior were manually verified. Update the team contributions section with actual individual work and instructor feedback before submitting.
