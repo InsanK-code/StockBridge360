@@ -1,1 +1,1 @@
-INSERT INTO alert (message,severity,status,created_at) VALUES ('North Yard utilization review scheduled','INFO','OPEN',CURRENT_TIMESTAMP);
+INSERT INTO alert (message,severity,status,created_at) VALUES ('North Yard utilization review scheduled','INFO','OPEN',CURRENT_TIMESTAMP),('West Yard capacity approaching limit','WARNING','ACKNOWLEDGED',CURRENT_TIMESTAMP),('Inspect incoming scrap shipment','CRITICAL','OPEN',CURRENT_TIMESTAMP);
